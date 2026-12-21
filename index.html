@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>JARVIS – Assistente personale</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05070d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JARVIS"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05070d;--panel:rgba(12,26,44,.72);--line:rgba(0,229,255,.28);--cy:#00e5ff;--am:#ff9f1c;--tx:#e6f7ff;--mu:#7fa3b5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'Rajdhani',system-ui,sans-serif;font-size:17px}
+body{background:radial-gradient(ellipse at 50% -10%,#0b2a40 0,var(--bg) 60%) fixed;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+h1,.mono{font-family:'Orbitron',system-ui,sans-serif;letter-spacing:.08em}
+header{padding:12px 18px 2px;text-align:center}
+main{flex:1;overflow-y:auto;padding:8px 16px 16px}
+.view{display:none}.view.on{display:block}
+.orb{position:relative;width:130px;height:130px;margin:4px auto 8px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--cy);border-bottom-color:rgba(0,229,255,.25);animation:spin 6s linear infinite}
+.orb i:nth-child(2){inset:12px;border-top-color:var(--am);animation-duration:9s;animation-direction:reverse}
+.orb i:nth-child(3){inset:24px;border-style:dashed;border-color:rgba(0,229,255,.5);animation-duration:14s}
+.orb b{position:absolute;inset:42px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--cy) 35%,rgba(0,229,255,0) 72%);animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.8}}
+.hello{text-align:center;margin-bottom:10px}.hello h1{font-size:18px;margin:0 0 2px}.hello p{margin:0;color:var(--mu)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:10px;box-shadow:0 0 14px rgba(0,229,255,.07) inset}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{text-align:center;padding:9px 4px}
+.stats b{display:block;font:700 22px 'Orbitron',sans-serif;color:var(--cy)}.stats span{font-size:13px;color:var(--mu)}
+.lbl{font:500 11px 'Orbitron',sans-serif;letter-spacing:.14em;color:var(--cy);margin:4px 0 6px}
+.row{display:flex;gap:8px;align-items:center}.g{flex:1;min-width:0}
+.tag{font-size:12px;border:1px solid var(--am);color:var(--am);border-radius:10px;padding:0 8px;margin-left:4px;white-space:nowrap}
+.mu{color:var(--mu);font-size:15px}
+button{font:600 16px 'Rajdhani',sans-serif;color:var(--tx);background:rgba(0,229,255,.12);border:1px solid var(--cy);border-radius:10px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--cy);color:#02141c}button:disabled{opacity:.5}
+button.x{border-color:transparent;background:none;color:var(--mu);padding:2px 8px}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font:500 16px 'Rajdhani',sans-serif;min-width:0;color-scheme:dark}
+input[type=text],input:not([type]){flex:1}
+input[type=checkbox]{accent-color:var(--cy);width:20px;height:20px;padding:0}
+.chips{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}.chips button{padding:4px 12px;white-space:nowrap}.chips button.on{background:var(--cy);color:#02141c}
+.em{cursor:pointer}.em .body{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.em.open .body{display:block}
+.em.unread .t{color:var(--cy)}
+.draft{margin-top:8px;padding:8px;border-left:2px solid var(--cy);color:var(--mu);font-size:15px}
+.ev{border-left:3px solid var(--cy);padding-left:10px}.ev b{font:500 12px 'Orbitron',sans-serif;color:var(--cy)}
+.late{border-left-color:var(--am)}.late b{color:var(--am)}
+.done .g{text-decoration:line-through;color:var(--mu)}
+.form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.form input[type=text]{flex:1 1 100%}
+.set label{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+nav{display:flex;border-top:1px solid var(--line);background:rgba(5,10,18,.92)}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:9px 0;color:var(--mu);font-size:12px}
+nav button.on{color:var(--cy);box-shadow:inset 0 2px 0 var(--cy)}nav span{display:block;font-size:19px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-160%);width:min(92%,440px);background:#0b1b2c;border:1px solid var(--cy);border-radius:14px;padding:10px 14px;transition:transform .4s;z-index:9;box-shadow:0 0 20px rgba(0,229,255,.35)}
+.toast.show{transform:translate(-50%,0)}.toast b{font:700 12px 'Orbitron',sans-serif;color:var(--cy)}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.w{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;min-height:150px;cursor:pointer;box-shadow:0 0 14px rgba(0,229,255,.07) inset;overflow:hidden}.w.m{grid-column:span 2;min-height:120px}.w .big{font:700 34px 'Orbitron',sans-serif;color:var(--cy);margin:4px 0}.w .sm{font-size:15px;margin-top:3px}
+</style>
+</head>
+<body>
+<header style="min-height:34px"><button class="x" onclick="go('imp')" aria-label="Impostazioni" style="float:right;font-size:22px">⚙</button></header>
+<main>
+<section class="view on" id="v-home">
+  <div class="orb"><i></i><i></i><i></i><b></b></div>
+  <div class="hello"><h1 id="saluto"></h1><p id="data"></p></div>
+  <div class="row" style="margin-bottom:10px"><input id="cmd" placeholder="Scrivi o parla a JARVIS"><button id="mic" onclick="parla()">🎤</button><button class="pri" onclick="comando()">Invia</button></div>
+  <div class="stats"><div class="card"><b id="s1"></b><span>Email nuove</span></div><div class="card"><b id="s2"></b><span>Impegni 7 giorni</span></div><div class="card"><b id="s3"></b><span>Promemoria aperti</span></div></div>
+  <div class="card"><div class="lbl">PROSSIMO IMPEGNO</div><div id="next" class="ev"></div></div>
+  <div class="card"><div class="lbl">BRIEFING DEL MATTINO</div><div id="brief" class="mu"></div>
+  <div class="row" style="margin-top:10px"><button class="pri" onclick="inviaBrief()">Invia briefing</button><button onclick="go('email')">Apri email</button></div></div>
+</section>
+
+<section class="view" id="v-email">
+  <div class="lbl">POSTA IN ARRIVO</div>
+  <div class="chips" id="chips"></div><div id="mails"></div>
+</section>
+
+<section class="view" id="v-agenda">
+  <div class="lbl">NUOVO IMPEGNO</div>
+  <div class="form"><input type="text" id="at" placeholder="Titolo dell’impegno" maxlength="80"><input type="date" id="ad"><input type="time" id="ah"><select id="an"><option value="0">Avviso all’ora</option><option value="15">15 min prima</option><option value="60">1 ora prima</option><option value="1440">1 giorno prima</option></select><button class="pri" onclick="addEv()">Aggiungi</button></div>
+  <div class="lbl">PROSSIMI IMPEGNI</div><div id="agenda"></div>
+</section>
+
+<section class="view" id="v-prom">
+  <div class="lbl">NUOVO PROMEMORIA</div>
+  <div class="form"><input type="text" id="pt" placeholder="Es. Chiamare il medico" maxlength="80"><input type="date" id="pd"><input type="time" id="ph"><select id="pr"><option value="">Non ripetere</option><option value="ogni giorno">Ogni giorno</option><option value="ogni settimana">Ogni settimana</option><option value="ogni mese">Ogni mese</option></select><button class="pri" onclick="addPr()">Aggiungi</button></div>
+  <div id="lista"></div>
+</section>
+
+<section class="view" id="v-wid"><div class="lbl">WIDGET</div><div class="wg" id="wg"></div></section>
+<section class="view set" id="v-imp">
+  <div class="lbl">IMPOSTAZIONI</div>
+  <div class="card"><label>Nome <input type="text" id="i-nome"></label>
+  <label><input type="checkbox" id="i-brief"> Briefing ogni giorno alle <input type="time" id="i-bt"></label>
+  <label><input type="checkbox" id="i-dnd"> Non disturbare dalle <input type="time" id="i-da"> alle <input type="time" id="i-db"></label>
+  <button onclick="attiva()">Attiva notifiche del telefono</button></div>
+</section>
+</main>
+<nav>
+  <button class="on" data-v="home"><span>◉</span>Home</button>
+  <button data-v="email"><span>✉</span>Email</button>
+  <button data-v="agenda"><span>▦</span>Agenda</button>
+  <button data-v="prom"><span>✓</span>Promemoria</button>
+  <button data-v="wid"><span>▣</span>Widget</button>
+</nav>
+<div class="toast" id="toast"><b>JARVIS</b><div id="tmsg"></div></div>
+
+<script>
+var mails=[];
+var D=function(t,d,h){return {t:t,d:d,h:h||"",n:0,f:0,r:""}};
+var S={ev:[],pr:[],set:{nome:"Tony",brief:true,bt:"08:00",dnd:true,da:"23:00",db:"07:00"}};
+try{var s0=localStorage.getItem("jv2");if(s0)S=JSON.parse(s0)}catch(e){}
+function save(){try{localStorage.setItem("jv2",JSON.stringify(S))}catch(e){}}
+function e(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(n){return("0"+n).slice(-2)}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function when(x){return new Date(x.d+"T"+(x.h||"23:59"))}
+function fmt(x){return new Date(x.d+"T00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})+(x.h?" · "+x.h:"")}
+function go(v){document.querySelectorAll(".view").forEach(function(x){x.classList.toggle("on",x.id==="v-"+v)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+var tt;function toast(m){document.getElementById("tmsg").textContent=m;var t=document.getElementById("toast");t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},4000)}
+function inDnd(){var s=S.set;if(!s.dnd)return false;var n=new Date(),m=n.getHours()*60+n.getMinutes();function p(x){var a=x.split(":");return +a[0]*60+ +a[1]}var A=p(s.da),B=p(s.db);return A>B?(m>=A||m<B):(m>=A&&m<B)}
+function notifica(m){if(inDnd()){toast("Non disturbare attivo: avviso silenziato");return}toast(m);try{if(window.Notification&&Notification.permission==="granted")new Notification("JARVIS",{body:m})}catch(x){}}
+function attiva(){try{Notification.requestPermission().then(function(r){toast(r==="granted"?"Notifiche attivate":"Permesso non concesso")})}catch(x){toast("Notifiche non disponibili su questo dispositivo")}}
+var fl="tutte";
+function rMail(){var c=[["tutte","Tutte"],["unread","Non lette"],["imp","Importanti"],["promo","Promo"]];document.getElementById("chips").innerHTML=c.map(function(x){return'<button class="'+(fl===x[0]?"on":"")+'" onclick="fl=\''+x[0]+'\';rMail()">'+x[1]+'</button>'}).join("");
+var h="";mails.forEach(function(m,i){if(fl==="unread"&&!m.u||fl==="imp"&&!m.imp||fl==="promo"&&!m.promo)return;
+h+='<div class="card em'+(m.u?" unread":"")+'" id="m'+i+'"><b class="t">'+e(m.da)+'</b>'+(m.imp?'<span class="tag">Importante</span>':'')+'<div class="mu">'+e(m.ogg)+'</div><div class="body"><div>'+e(m.sunto)+'</div><div class="row" style="margin-top:8px">'+(m.az?'<button id="az'+i+'" onclick="daMail(event,'+i+')">Crea promemoria</button>':'')+(m.bozza?'<button onclick="bozza(event,'+i+')">Prepara risposta</button>':'')+'</div><div id="b'+i+'"></div></div></div>'});
+document.getElementById("mails").innerHTML=h||'<div class="mu">Nessuna email in questa vista.</div>';
+document.querySelectorAll(".em").forEach(function(x){x.onclick=function(){x.classList.toggle("open")}})}
+function daMail(ev,i){ev.stopPropagation();var a=mails[i].az;S.pr.unshift(D(a.t,a.d));save();render();var b=document.getElementById("az"+i);if(b){b.textContent="Promemoria creato";b.disabled=true}notifica("Promemoria creato: "+a.t)}
+function bozza(ev,i){ev.stopPropagation();document.getElementById("b"+i).innerHTML='<div class="draft">'+e(mails[i].bozza)+'<div style="margin-top:8px"><button class="pri" onclick="inv(event)">Approva e invia</button></div></div>'}
+function inv(ev){ev.stopPropagation();ev.target.textContent="Inviata (simulato)";ev.target.disabled=true}
+function rAg(){var n=new Date(),L=S.ev.map(function(x,i){return{x:x,i:i}}).filter(function(o){return when(o.x)>=new Date(n.toDateString())}).sort(function(a,b){return when(a.x)-when(b.x)});
+document.getElementById("agenda").innerHTML=L.map(function(o){return'<div class="card ev row"><div class="g"><b>'+e(fmt(o.x))+'</b><div>'+e(o.x.t)+'</div>'+(o.x.n?'<div class="mu">Avviso '+(o.x.n>=1440?"1 giorno":o.x.n>=60?"1 ora":o.x.n+" min")+' prima</div>':'')+'</div><button class="x" onclick="delEv('+o.i+')">×</button></div>'}).join("")||'<div class="mu">Nessun impegno in arrivo.</div>'}
+function addEv(){var t=document.getElementById("at").value.trim(),d=document.getElementById("ad").value;if(!t||!d){toast("Inserisci titolo e data");return}S.ev.push({t:t,d:d,h:document.getElementById("ah").value,n:+document.getElementById("an").value,f:0,r:""});document.getElementById("at").value="";save();render();notifica("Impegno aggiunto: "+t)}
+function delEv(i){S.ev.splice(i,1);save();render()}
+function rPr(){var now=new Date(),L=S.pr.map(function(x,i){return{x:x,i:i}}).sort(function(a,b){return a.x.f-b.x.f||when(a.x)-when(b.x)});
+document.getElementById("lista").innerHTML=L.map(function(o){var x=o.x,late=!x.f&&when(x)<now;return'<div class="card ev row'+(x.f?" done":"")+(late?" late":"")+'"><input type="checkbox" '+(x.f?"checked":"")+' onchange="tog('+o.i+')"><div class="g"><b>'+e(fmt(x))+'</b>'+(late?'<span class="tag">Scaduto</span>':'')+(x.r?'<span class="tag">'+e(x.r)+'</span>':'')+'<div>'+e(x.t)+'</div></div><button class="x" onclick="delPr('+o.i+')">×</button></div>'}).join("")}
+function tog(i){S.pr[i].f=S.pr[i].f?0:1;save();render()}
+function delPr(i){S.pr.splice(i,1);save();render()}
+function addPr(){var t=document.getElementById("pt").value.trim();if(!t){toast("Scrivi il promemoria");return}S.pr.unshift({t:t,d:document.getElementById("pd").value||iso(new Date()),h:document.getElementById("ph").value,n:0,f:0,r:document.getElementById("pr").value});document.getElementById("pt").value="";save();render();notifica("Promemoria creato: "+t)}
+function parse(txt){var t=txt.toLowerCase(),d=new Date(),m;if(/dopodomani/.test(t))d.setDate(d.getDate()+2);else if(/domani/.test(t))d.setDate(d.getDate()+1);var h="";m=t.match(/alle? (\d{1,2})(?:[:.](\d{2}))?/);if(m)h=pad(+m[1])+":"+(m[2]||"00");
+var w=txt.replace(/^\s*(ricordami|ricorda|promemoria)\s*/i,"").replace(/dopodomani|domani|oggi/i,"").replace(/alle? \d{1,2}([:.]\d{2})?/i,"").replace(/\s+/g," ").trim().replace(/^(di|che)\s+/i,"");return D(w||txt,iso(d),h)}
+function comando(){var el=document.getElementById("cmd"),v=el.value.trim();if(!v)return;var p=parse(v);S.pr.unshift(p);el.value="";save();render();notifica("Fatto: “"+p.t+"” il "+fmt(p))}
+function parla(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Il microfono non è disponibile qui: scrivi il comando");return}try{var r=new SR();r.lang="it-IT";r.onresult=function(ev){document.getElementById("cmd").value=ev.results[0][0].transcript;comando()};r.onerror=function(){toast("Microfono non disponibile")};r.start()}catch(x){toast("Microfono non disponibile")}}
+function bText(){var n=new Date(),w=new Date(n.getTime()+7*864e5),u=mails.filter(function(m){return m.u}).length,i=mails.filter(function(m){return m.u&&m.imp}).length,ev=S.ev.filter(function(x){return when(x)>=n&&when(x)<=w}).length,l=S.pr.filter(function(x){return !x.f&&when(x)<n}).length;
+return"Hai "+u+" email non lette ("+i+" importanti), "+ev+" impegni nei prossimi 7 giorni e "+l+" promemoria scaduti da chiudere."}
+function inviaBrief(){notifica("Buongiorno "+S.set.nome+". "+bText())}
+function rHome(){var n=new Date(),h=n.getHours();document.getElementById("saluto").textContent=(h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera")+", "+S.set.nome;document.getElementById("data").textContent=n.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+var w=new Date(n.getTime()+7*864e5);document.getElementById("s1").textContent=mails.filter(function(m){return m.u}).length;document.getElementById("s2").textContent=S.ev.filter(function(x){return when(x)>=n&&when(x)<=w}).length;document.getElementById("s3").textContent=S.pr.filter(function(x){return !x.f}).length;
+var nx=S.ev.filter(function(x){return when(x)>=n}).sort(function(a,b){return when(a)-when(b)})[0];document.getElementById("next").innerHTML=nx?'<b>'+e(fmt(nx))+'</b><div>'+e(nx.t)+'</div>':'<div class="mu">Nessun impegno in arrivo.</div>';document.getElementById("brief").textContent=bText()+(S.set.brief?" Arriva ogni giorno alle "+S.set.bt+".":"")}
+function rImp(){var s=S.set;document.getElementById("i-nome").value=s.nome;document.getElementById("i-brief").checked=s.brief;document.getElementById("i-bt").value=s.bt;document.getElementById("i-dnd").checked=s.dnd;document.getElementById("i-da").value=s.da;document.getElementById("i-db").value=s.db}
+["nome","brief","bt","dnd","da","db"].forEach(function(k){var el=document.getElementById("i-"+k);el.onchange=function(){S.set[k]=el.type==="checkbox"?el.checked:el.value||S.set[k];save();rHome()}});
+function rWid(){var n=new Date(),a=S.ev.filter(function(x){return when(x)>=n}).sort(function(a,b){return when(a)-when(b)}),nx=a[0],u=mails.filter(function(m){return m.u}),pr=S.pr.filter(function(x){return !x.f}).slice(0,3),imp=mails.filter(function(m){return m.u&&m.imp})[0];
+var dd=nx?Math.max(0,Math.ceil((new Date(nx.d+"T00:00")-new Date(n.toDateString()))/864e5)):0;
+document.getElementById("wg").innerHTML=
+'<div class="w" onclick="go(\'agenda\')"><div class="lbl">ORA</div><div class="big">'+pad(n.getHours())+':'+pad(n.getMinutes())+'</div><div class="mu">'+e(n.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"short"}))+'</div>'+(nx?'<div class="sm">'+e(nx.t)+'</div>':'')+'</div>'+
+'<div class="w" onclick="go(\'email\')"><div class="lbl">EMAIL</div><div class="big">'+u.length+'</div><div class="mu">non lette</div>'+(imp?'<div class="sm">'+e(imp.ogg)+'</div>':'')+'</div>'+
+'<div class="w" onclick="go(\'agenda\')"><div class="lbl">CONTO ALLA ROVESCIA</div><div class="big">'+(nx?dd:"–")+'</div><div class="mu">'+(nx?'giorni a '+e(nx.t):'nessun impegno')+'</div></div>'+
+'<div class="w" onclick="go(\'prom\')"><div class="lbl">PROMEMORIA</div>'+(pr.map(function(x){return'<div class="sm">• '+e(x.t)+'</div>'}).join("")||'<div class="mu">Tutto fatto</div>')+'</div>'+
+'<div class="w m" onclick="go(\'agenda\')"><div class="lbl">AGENDA</div>'+(a.slice(0,3).map(function(x){return'<div class="ev" style="margin-bottom:6px"><b>'+e(fmt(x))+'</b><div>'+e(x.t)+'</div></div>'}).join("")||'<div class="mu">Nessun impegno</div>')+'</div>'+
+'<div class="w m" onclick="inviaBrief()"><div class="lbl">BRIEFING</div><div>'+e(bText())+'</div></div>'}
+function render(){rHome();rMail();rAg();rPr();rWid()}
+rImp();render();setInterval(rWid,30000);
+try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(x){}
+document.getElementById("cmd").onkeydown=function(ev){if(ev.key==="Enter")comando()};
+</script>
+</body>
+</html>

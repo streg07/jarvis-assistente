@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>JARVIS – Assistente personale</title>
+<title>STORM – Assistente personale</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05070d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="JARVIS"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05070d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="STORM"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#05070d;--panel:rgba(12,26,44,.72);--line:rgba(0,229,255,.28);--cy:#00e5ff;--am:#ff9f1c;--tx:#e6f7ff;--mu:#7fa3b5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -19,7 +19,7 @@ main{flex:1;overflow-y:auto;padding:8px 16px 16px}
 .orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--cy);border-bottom-color:rgba(0,229,255,.25);animation:spin 6s linear infinite}
 .orb i:nth-child(2){inset:12px;border-top-color:var(--am);animation-duration:9s;animation-direction:reverse}
 .orb i:nth-child(3){inset:24px;border-style:dashed;border-color:rgba(0,229,255,.5);animation-duration:14s}
-.orb b{position:absolute;inset:42px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--cy) 35%,rgba(0,229,255,0) 72%);animation:pulse 3s ease-in-out infinite}
+.orb b{position:absolute;inset:30px;border-radius:50%;display:grid;place-items:center;font-size:58px;filter:drop-shadow(0 0 10px var(--cy));animation:pulse 3s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{transform:scale(1.18);opacity:.8}}
 .hello{text-align:center;margin-bottom:10px}.hello h1{font-size:18px;margin:0 0 2px}.hello p{margin:0;color:var(--mu)}
@@ -57,9 +57,9 @@ nav button.on{color:var(--cy);box-shadow:inset 0 2px 0 var(--cy)}nav span{displa
 <header style="min-height:34px"><button class="x" onclick="go('imp')" aria-label="Impostazioni" style="float:right;font-size:22px">⚙</button></header>
 <main>
 <section class="view on" id="v-home">
-  <div class="orb"><i></i><i></i><i></i><b></b></div>
+  <div class="orb"><i></i><i></i><i></i><b>🐉</b></div>
   <div class="hello"><h1 id="saluto"></h1><p id="data"></p></div>
-  <div class="row" style="margin-bottom:10px"><input id="cmd" placeholder="Scrivi o parla a JARVIS"><button id="mic" onclick="parla()">🎤</button><button class="pri" onclick="comando()">Invia</button></div>
+  <div class="row" style="margin-bottom:10px"><input id="cmd" placeholder="Scrivi o parla a STORM"><button id="mic" onclick="parla()">🎤</button><button class="pri" onclick="comando()">Invia</button></div>
   <div class="stats"><div class="card"><b id="s1"></b><span>Email nuove</span></div><div class="card"><b id="s2"></b><span>Impegni 7 giorni</span></div><div class="card"><b id="s3"></b><span>Promemoria aperti</span></div></div>
   <div class="card"><div class="lbl">PROSSIMO IMPEGNO</div><div id="next" class="ev"></div></div>
   <div class="card"><div class="lbl">BRIEFING DEL MATTINO</div><div id="brief" class="mu"></div>
@@ -99,12 +99,12 @@ nav button.on{color:var(--cy);box-shadow:inset 0 2px 0 var(--cy)}nav span{displa
   <button data-v="prom"><span>✓</span>Promemoria</button>
   <button data-v="wid"><span>▣</span>Widget</button>
 </nav>
-<div class="toast" id="toast"><b>JARVIS</b><div id="tmsg"></div></div>
+<div class="toast" id="toast"><b>STORM</b><div id="tmsg"></div></div>
 
 <script>
 var mails=[];
 var D=function(t,d,h){return {t:t,d:d,h:h||"",n:0,f:0,r:""}};
-var S={ev:[],pr:[],set:{nome:"Tony",brief:true,bt:"08:00",dnd:true,da:"23:00",db:"07:00"}};
+var S={ev:[],pr:[],set:{nome:"Utente",brief:true,bt:"08:00",dnd:true,da:"23:00",db:"07:00"}};
 try{var s0=localStorage.getItem("jv2");if(s0)S=JSON.parse(s0)}catch(e){}
 function save(){try{localStorage.setItem("jv2",JSON.stringify(S))}catch(e){}}
 function e(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -116,7 +116,7 @@ function go(v){document.querySelectorAll(".view").forEach(function(x){x.classLis
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
 var tt;function toast(m){document.getElementById("tmsg").textContent=m;var t=document.getElementById("toast");t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},4000)}
 function inDnd(){var s=S.set;if(!s.dnd)return false;var n=new Date(),m=n.getHours()*60+n.getMinutes();function p(x){var a=x.split(":");return +a[0]*60+ +a[1]}var A=p(s.da),B=p(s.db);return A>B?(m>=A||m<B):(m>=A&&m<B)}
-function notifica(m){if(inDnd()){toast("Non disturbare attivo: avviso silenziato");return}toast(m);try{if(window.Notification&&Notification.permission==="granted")new Notification("JARVIS",{body:m})}catch(x){}}
+function notifica(m){if(inDnd()){toast("Non disturbare attivo: avviso silenziato");return}toast(m);try{if(window.Notification&&Notification.permission==="granted")new Notification("STORM",{body:m})}catch(x){}}
 function attiva(){try{Notification.requestPermission().then(function(r){toast(r==="granted"?"Notifiche attivate":"Permesso non concesso")})}catch(x){toast("Notifiche non disponibili su questo dispositivo")}}
 var fl="tutte";
 function rMail(){var c=[["tutte","Tutte"],["unread","Non lette"],["imp","Importanti"],["promo","Promo"]];document.getElementById("chips").innerHTML=c.map(function(x){return'<button class="'+(fl===x[0]?"on":"")+'" onclick="fl=\''+x[0]+'\';rMail()">'+x[1]+'</button>'}).join("");
